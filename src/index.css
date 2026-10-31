@@ -838,7 +838,8 @@ main {
 }
 
 .field input,
-.field textarea {
+.field textarea,
+.field select {
   font: inherit;
   font-weight: 400;
   color: var(--text);
@@ -852,6 +853,23 @@ main {
 .field input[type='color'] {
   padding: 4px;
   height: 42px;
+}
+
+.field.checkbox-field {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.field.checkbox-field input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.field small.hint {
+  font-weight: 400;
+  font-size: 12px;
 }
 
 .field-row {

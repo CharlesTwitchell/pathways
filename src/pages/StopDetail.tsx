@@ -19,18 +19,24 @@ export function StopDetail() {
   const { isUnlocked, unlock } = useProgress(journey?.id ?? '', session?.user.id ?? null);
 
   const unlocked = stop ? isUnlocked(stop.id) : false;
+  const priorStops = journey && stopIndex >= 0 ? journey.stops.slice(0, stopIndex) : [];
+  const blockingStop =
+    journey?.requireSequentialUnlock ? priorStops.find((s) => !isUnlocked(s.id)) : undefined;
+  const sequentiallyBlocked = Boolean(blockingStop);
+  const effectiveGpsRequired = stop ? stop.requireGpsCheckin ?? journey?.requireGpsCheckin ?? true : true;
+
   const { position: geoPosition, error: geoError, permissionDenied, loading: geoLoading } =
-    useGeolocation(!unlocked);
+    useGeolocation(!unlocked && !sequentiallyBlocked);
 
   const radius = stop?.radiusMeters ?? DEFAULT_UNLOCK_RADIUS_M;
   const distance =
     geoPosition && stop ? distanceMeters(geoPosition.lat, geoPosition.lng, stop.lat, stop.lng) : null;
 
   useEffect(() => {
-    if (!unlocked && stop && distance != null && distance <= radius) {
+    if (!unlocked && !sequentiallyBlocked && stop && distance != null && distance <= radius) {
       unlock(stop.id);
     }
-  }, [unlocked, stop, distance, radius, unlock]);
+  }, [unlocked, sequentiallyBlocked, stop, distance, radius, unlock]);
 
   if (loading) {
     return (
@@ -95,6 +101,16 @@ export function StopDetail() {
             </div>
             {session && <CheckinPhotos userId={session.user.id} journeyId={journey.id} stopId={stop.id} />}
           </>
+        ) : sequentiallyBlocked && blockingStop ? (
+          <div className="unlock-card">
+            <div className="lock-icon">🔒</div>
+            <div>
+              Complete stop {blockingStop.position} ({blockingStop.name}) before this one unlocks.
+            </div>
+            <Link to={`/journey/${journey.slug}/stop/${blockingStop.position}`} className="secondary-button">
+              Go to stop {blockingStop.position}
+            </Link>
+          </div>
         ) : (
           <div className="unlock-card">
             <div className="lock-icon">🔒</div>
@@ -104,16 +120,18 @@ export function StopDetail() {
             {geoError && !permissionDenied && <div className="error-banner">{geoError}</div>}
             {permissionDenied && (
               <div className="error-banner">
-                Location access is off. Enable it in your browser settings, or check in manually
-                below.
+                Location access is off. Enable it in your browser settings
+                {!effectiveGpsRequired ? ', or check in manually below.' : ' to unlock this stop.'}
               </div>
             )}
             {!geoLoading && !geoError && distance == null && (
               <p className="hint">Waiting for a location signal…</p>
             )}
-            <button className="secondary-button" onClick={() => unlock(stop.id)}>
-              I'm here — check in manually
-            </button>
+            {!effectiveGpsRequired && (
+              <button className="secondary-button" onClick={() => unlock(stop.id)}>
+                I'm here — check in manually
+              </button>
+            )}
           </div>
         )}
 

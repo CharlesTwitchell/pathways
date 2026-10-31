@@ -14,6 +14,7 @@ interface StopRow {
   story: string;
   radius_meters: number;
   image_url: string | null;
+  require_gps_checkin: boolean | null;
 }
 
 interface JourneyRow {
@@ -28,6 +29,8 @@ interface JourneyRow {
   distance: string;
   created_by: string | null;
   cover_image_url: string | null;
+  require_sequential_unlock: boolean;
+  require_gps_checkin: boolean;
   stops: StopRow[];
 }
 
@@ -44,6 +47,7 @@ function mapStop(row: StopRow): Stop {
     story: row.story,
     radiusMeters: row.radius_meters,
     imageUrl: row.image_url ?? undefined,
+    requireGpsCheckin: row.require_gps_checkin,
   };
 }
 
@@ -60,6 +64,8 @@ function mapJourney(row: JourneyRow): Journey {
     distance: row.distance,
     createdBy: row.created_by,
     coverImageUrl: row.cover_image_url ?? undefined,
+    requireSequentialUnlock: row.require_sequential_unlock,
+    requireGpsCheckin: row.require_gps_checkin,
     stops: [...row.stops].sort((a, b) => a.position - b.position).map(mapStop),
   };
 }
@@ -150,6 +156,7 @@ export interface NewStopInput {
   story: string;
   radiusMeters?: number;
   imageUrl?: string;
+  requireGpsCheckin: boolean | null;
 }
 
 export interface NewJourneyInput {
@@ -161,6 +168,8 @@ export interface NewJourneyInput {
   duration: string;
   distance: string;
   coverImageUrl?: string;
+  requireSequentialUnlock: boolean;
+  requireGpsCheckin: boolean;
   stops: NewStopInput[];
 }
 
@@ -185,6 +194,7 @@ function toStopRows(journeyId: string, stops: NewStopInput[]) {
     story: stop.story,
     radius_meters: stop.radiusMeters ?? 75,
     image_url: stop.imageUrl || null,
+    require_gps_checkin: stop.requireGpsCheckin,
   }));
 }
 
@@ -202,6 +212,8 @@ export async function createJourney(input: NewJourneyInput, userId: string): Pro
       duration: input.duration,
       distance: input.distance,
       cover_image_url: input.coverImageUrl || null,
+      require_sequential_unlock: input.requireSequentialUnlock,
+      require_gps_checkin: input.requireGpsCheckin,
       created_by: userId,
     })
     .select('id')
@@ -227,6 +239,8 @@ export async function updateJourney(journeyId: string, input: NewJourneyInput): 
       duration: input.duration,
       distance: input.distance,
       cover_image_url: input.coverImageUrl || null,
+      require_sequential_unlock: input.requireSequentialUnlock,
+      require_gps_checkin: input.requireGpsCheckin,
     })
     .eq('id', journeyId);
   if (journeyError) throw new Error(journeyError.message);
