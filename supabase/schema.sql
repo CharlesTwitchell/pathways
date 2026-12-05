@@ -259,16 +259,3 @@ drop policy if exists "Users can delete their own check-in photos" on public.che
 create policy "Users can delete their own check-in photos"
   on public.checkin_photos for delete
   using (auth.uid() = user_id);
-
--- ---------------------------------------------------------------------------
--- Unlock rules. GPS proximity is the only check-in method today, but this is
--- deliberately a per-journey/per-stop boolean rather than baking "gps" in
--- anywhere, so a future check-in method (e.g. photo recognition) just adds
--- another way to satisfy the same unlock, without a schema change here.
--- ---------------------------------------------------------------------------
-alter table public.journeys add column if not exists require_sequential_unlock boolean not null default true;
-alter table public.journeys add column if not exists require_gps_checkin boolean not null default true;
-
--- null on a stop means "inherit the journey's require_gps_checkin setting";
--- true/false explicitly overrides it for that one stop.
-alter table public.stops add column if not exists require_gps_checkin boolean;

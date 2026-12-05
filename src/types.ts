@@ -10,8 +10,6 @@ export interface Stop {
   story: string;
   radiusMeters: number;
   imageUrl?: string;
-  /** null = inherit the journey's requireGpsCheckin setting */
-  requireGpsCheckin: boolean | null;
 }
 
 export interface Journey {
@@ -26,7 +24,5 @@ export interface Journey {
   distance: string;
   createdBy: string | null;
   coverImageUrl?: string;
-  requireSequentialUnlock: boolean;
-  requireGpsCheckin: boolean;
   stops: Stop[];
 }

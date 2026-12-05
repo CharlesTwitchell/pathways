@@ -29,7 +29,6 @@ function blankStop(): StopDraft {
     teaser: '',
     story: '',
     radiusMeters: 75,
-    requireGpsCheckin: null,
   };
 }
 
@@ -48,8 +47,6 @@ export function JourneyEditor() {
   const [duration, setDuration] = useState('');
   const [distance, setDistance] = useState('');
   const [coverImageUrl, setCoverImageUrl] = useState<string | undefined>(undefined);
-  const [requireSequentialUnlock, setRequireSequentialUnlock] = useState(true);
-  const [requireGpsCheckin, setRequireGpsCheckin] = useState(true);
   const [stops, setStops] = useState<StopDraft[]>([blankStop()]);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -65,8 +62,6 @@ export function JourneyEditor() {
       setDuration(journey.duration);
       setDistance(journey.distance);
       setCoverImageUrl(journey.coverImageUrl);
-      setRequireSequentialUnlock(journey.requireSequentialUnlock);
-      setRequireGpsCheckin(journey.requireGpsCheckin);
       setStops(
         journey.stops.map((s) => ({
           key: s.id,
@@ -79,7 +74,6 @@ export function JourneyEditor() {
           story: s.story,
           radiusMeters: s.radiusMeters,
           imageUrl: s.imageUrl,
-          requireGpsCheckin: s.requireGpsCheckin,
         })),
       );
       setHydrated(true);
@@ -143,8 +137,6 @@ export function JourneyEditor() {
       duration,
       distance,
       coverImageUrl,
-      requireSequentialUnlock,
-      requireGpsCheckin,
       stops: stops.map((s) => ({ ...s, lat: s.lat as number, lng: s.lng as number })),
     };
     try {
@@ -234,24 +226,6 @@ export function JourneyEditor() {
           uploadFn={uploadJourneyCoverImage}
         />
 
-        <h2 className="section-heading">Unlock rules</h2>
-        <label className="field checkbox-field">
-          <input
-            type="checkbox"
-            checked={requireSequentialUnlock}
-            onChange={(e) => setRequireSequentialUnlock(e.target.checked)}
-          />
-          <span>Require stops to be unlocked in order</span>
-        </label>
-        <label className="field checkbox-field">
-          <input
-            type="checkbox"
-            checked={requireGpsCheckin}
-            onChange={(e) => setRequireGpsCheckin(e.target.checked)}
-          />
-          <span>Require GPS check-in to unlock a stop (uncheck to allow manual "I'm here" check-in everywhere)</span>
-        </label>
-
         <h2 className="section-heading">Stops</h2>
         {stops.map((stop, i) => (
           <div key={stop.key} className="stop-editor-card">
@@ -326,40 +300,6 @@ export function JourneyEditor() {
                 rows={4}
               />
             </label>
-            <div className="field-row">
-              <label className="field">
-                <span>Unlock radius (meters)</span>
-                <input
-                  type="number"
-                  min={5}
-                  step={5}
-                  value={stop.radiusMeters ?? 75}
-                  onChange={(e) =>
-                    updateStop(stop.key, { radiusMeters: Number(e.target.value) || 75 })
-                  }
-                />
-                <small className="hint">
-                  ≈ {Math.round((stop.radiusMeters ?? 75) * 3.28084)} ft — how close someone must be to unlock this
-                  stop.
-                </small>
-              </label>
-              <label className="field">
-                <span>GPS check-in</span>
-                <select
-                  value={stop.requireGpsCheckin === null ? 'inherit' : stop.requireGpsCheckin ? 'require' : 'manual'}
-                  onChange={(e) =>
-                    updateStop(stop.key, {
-                      requireGpsCheckin:
-                        e.target.value === 'inherit' ? null : e.target.value === 'require',
-                    })
-                  }
-                >
-                  <option value="inherit">Use journey default</option>
-                  <option value="require">Require GPS for this stop</option>
-                  <option value="manual">Allow manual check-in for this stop</option>
-                </select>
-              </label>
-            </div>
           </div>
         ))}
 
